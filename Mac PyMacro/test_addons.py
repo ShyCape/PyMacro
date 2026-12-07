@@ -11,6 +11,7 @@ class TestAddonManager(unittest.TestCase):
     def test_catalog_contains_scratch_and_screenshot_addons(self) -> None:
         self.assertIn("scratch_editor", ADDON_CATALOG)
         self.assertIn("screenshot_tools", ADDON_CATALOG)
+        self.assertIn("ui_overhaul", ADDON_CATALOG)
 
     def test_addons_start_optional_and_can_download_toggle_and_uninstall(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:

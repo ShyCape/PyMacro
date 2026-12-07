@@ -186,6 +186,37 @@ class TestMacroAppUI(unittest.TestCase):
         self.assertIsNone(self.app.steps_canvas)
         self.assertIsNotNone(self.app.steps_listbox)
 
+    def test_ui_overhaul_addon_in_place_save_and_preferences_keybinds(self) -> None:
+        self.app.addon_manager.download_addon("ui_overhaul")
+        self.app._apply_addon_visibility()
+
+        # Verify Loop Steps was removed from main window
+        def collect_labels(w: tk.Misc) -> list[str]:
+            res = []
+            for c in w.winfo_children():
+                if c.winfo_class() in ("Label", "TLabel", "Checkbutton"):
+                    res.append(str(c.cget("text")))
+                res.extend(collect_labels(c))
+            return res
+
+        self.assertNotIn("Loop Steps:", collect_labels(self.root))
+
+        # Verify Save updates currently open file in-place when ui_overhaul is active
+        macro_path = Path(self._tmpdir.name) / "open_macro.json"
+        self.app.engine.events = [{"type": "move", "t": 0.0, "x": 10.0, "y": 10.0}]
+        self.app.engine.save_macro(macro_path)
+        self.app._current_macro_path = macro_path
+        self.app.engine.events.append({"type": "move", "t": 0.1, "x": 20.0, "y": 20.0})
+        self.app.save_macro()
+        import json
+        saved = json.loads(macro_path.read_text(encoding="utf-8"))
+        self.assertEqual(saved["event_count"], 2)
+
+        # Verify Preferences has Keybinds tab/section
+        self.app.open_preferences_window()
+        texts = _collect_button_texts(self.app.prefs_window)
+        self.assertIn("Apply Keybinds", texts)
+
 
 if __name__ == "__main__":
     unittest.main()

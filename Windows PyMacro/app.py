@@ -85,6 +85,8 @@ class MacroApp:
         self._elapsed_timer_id: Optional[str] = None
         self._active_start_ts: Optional[float] = None
         self.prefs_window: Optional[tk.Toplevel] = None
+        self._current_macro_path: Optional[Path] = None
+        self.open_file_var = tk.StringVar(value="(Unsaved)")
         self.steps_window: Optional[tk.Toplevel] = None
         self.steps_canvas: Optional[tk.Canvas] = None
         self.steps_listbox: Optional[tk.Listbox] = None
@@ -206,6 +208,19 @@ class MacroApp:
             bordercolor="#2e2e2e",
             arrowcolor="#d0d0d0",
         )
+        style.configure("TNotebook", background=BG_DARK, borderwidth=0)
+        style.configure(
+            "TNotebook.Tab",
+            background="#3c3c3c",
+            foreground="#d0d0d0",
+            padding=(12, 5),
+            font=(FONT_TEXT, 10, "bold"),
+        )
+        style.map(
+            "TNotebook.Tab",
+            background=[("selected", "#555555")],
+            foreground=[("selected", "#ffffff")],
+        )
 
     def _build_ui(self) -> None:
         outer = tk.Frame(self.root, bg=BG_DARK, padx=14, pady=10)
@@ -255,20 +270,24 @@ class MacroApp:
         cfg_box.columnconfigure(3, weight=1)
 
         self._add_label(cfg_box, "Macro Name:", 0, 0)
-        self._add_entry(cfg_box, self.macro_name_var, 0, 1, colspan=3)
+        self._add_entry(cfg_box, self.macro_name_var, 0, 1)
+        self._add_label(cfg_box, "Open File:", 0, 2)
+        tk.Label(
+            cfg_box,
+            textvariable=self.open_file_var,
+            bg=BG_DARK,
+            fg=FG_BLUE,
+            font=(FONT_MONO, 10),
+            anchor="w",
+        ).grid(row=0, column=3, sticky="ew", padx=(0, 10), pady=4)
 
-        self._add_label(cfg_box, "Record Hotkey:", 1, 0)
-        self._add_entry(cfg_box, self.record_hotkey_var, 1, 1)
-        self._add_label(cfg_box, "Play / Stop Hotkey:", 1, 2)
-        self._add_entry(cfg_box, self.play_hotkey_var, 1, 3)
+        self._add_label(cfg_box, "Repeat Count:", 1, 0)
+        self._add_entry(cfg_box, self.repeat_count_var, 1, 1)
+        self._add_label(cfg_box, "Playback Speed (x):", 1, 2)
+        self._add_entry(cfg_box, self.speed_var, 1, 3)
 
-        self._add_label(cfg_box, "Repeat Count:", 2, 0)
-        self._add_entry(cfg_box, self.repeat_count_var, 2, 1)
-        self._add_label(cfg_box, "Playback Speed (x):", 2, 2)
-        self._add_entry(cfg_box, self.speed_var, 2, 3)
-
-        self._add_label(cfg_box, "Move Sample (ms):", 3, 0)
-        self._add_entry(cfg_box, self.sample_ms_var, 3, 1)
+        self._add_label(cfg_box, "Move Sample (ms):", 2, 0)
+        self._add_entry(cfg_box, self.sample_ms_var, 2, 1)
 
         moves_chk = tk.Checkbutton(
             cfg_box,
@@ -283,35 +302,22 @@ class MacroApp:
             anchor="w",
             cursor=CURSOR_HAND,
         )
-        moves_chk.grid(row=3, column=2, columnspan=2, sticky="ew", padx=(10, 0), pady=4)
+        moves_chk.grid(row=2, column=2, columnspan=2, sticky="ew", padx=(10, 0), pady=4)
 
-        step_loop_chk = tk.Checkbutton(
-            cfg_box,
-            text="Loop Steps:",
-            variable=self.step_loop_enabled_var,
-            bg=BG_DARK,
-            fg=FG_PRIMARY,
-            selectcolor=BG_INPUT,
-            activebackground=BG_DARK,
-            activeforeground=FG_PRIMARY,
-            font=("SF Pro Text", 11),
-        )
-        step_loop_chk.grid(row=4, column=0, sticky="e", padx=(0, 8), pady=4)
+        self._main_hotkeys_frame = tk.Frame(cfg_box, bg=BG_DARK)
+        self._main_hotkeys_frame.grid(row=3, column=0, columnspan=4, sticky="ew", pady=(2, 0))
+        self._main_hotkeys_frame.columnconfigure(1, weight=1)
+        self._main_hotkeys_frame.columnconfigure(3, weight=1)
 
-        step_loop_row = tk.Frame(cfg_box, bg=BG_DARK)
-        step_loop_row.grid(row=4, column=1, columnspan=3, sticky="ew", pady=4)
+        self._add_label(self._main_hotkeys_frame, "Record Hotkey:", 0, 0)
+        self._add_entry(self._main_hotkeys_frame, self.record_hotkey_var, 0, 1)
+        self._add_label(self._main_hotkeys_frame, "Play / Stop Hotkey:", 0, 2)
+        self._add_entry(self._main_hotkeys_frame, self.play_hotkey_var, 0, 3)
 
-        tk.Label(step_loop_row, text="From", bg=BG_DARK, fg=FG_PRIMARY, font=("SF Pro Text", 11)).pack(side="left", padx=(0, 4))
-        self._add_inline_entry(step_loop_row, self.step_loop_start_var, width=6)
-        tk.Label(step_loop_row, text="To", bg=BG_DARK, fg=FG_PRIMARY, font=("SF Pro Text", 11)).pack(side="left", padx=(8, 4))
-        self._add_inline_entry(step_loop_row, self.step_loop_end_var, width=6)
-        tk.Label(step_loop_row, text="Times (0=∞)", bg=BG_DARK, fg=FG_PRIMARY, font=("SF Pro Text", 11)).pack(side="left", padx=(8, 4))
-        self._add_inline_entry(step_loop_row, self.step_loop_count_var, width=6)
-
-        self._add_label(cfg_box, "Screenshot Hotkey:", 5, 0)
-        self._add_entry(cfg_box, self.screenshot_hotkey_var, 5, 1)
+        self._add_label(self._main_hotkeys_frame, "Screenshot Hotkey:", 1, 0)
+        self._add_entry(self._main_hotkeys_frame, self.screenshot_hotkey_var, 1, 1)
         screen_chk = tk.Checkbutton(
-            cfg_box,
+            self._main_hotkeys_frame,
             text="Enable Screen Match Check",
             variable=self.screen_check_enabled_var,
             bg=BG_DARK,
@@ -323,18 +329,18 @@ class MacroApp:
             anchor="w",
             cursor=CURSOR_HAND,
         )
-        screen_chk.grid(row=5, column=2, columnspan=2, sticky="ew", padx=(10, 0), pady=4)
+        screen_chk.grid(row=1, column=2, columnspan=2, sticky="ew", padx=(10, 0), pady=4)
 
-        self._add_label(cfg_box, "Timeline Shot Key:", 6, 0)
-        self._add_entry(cfg_box, self.timeline_shot_hotkey_var, 6, 1)
+        self._add_label(self._main_hotkeys_frame, "Timeline Shot Key:", 2, 0)
+        self._add_entry(self._main_hotkeys_frame, self.timeline_shot_hotkey_var, 2, 1)
         tk.Label(
-            cfg_box,
+            self._main_hotkeys_frame,
             text="Saves screen into timeline (F7)",
             bg=BG_DARK,
             fg=FG_MUTED,
             font=(FONT_TEXT, 10),
             anchor="w",
-        ).grid(row=6, column=2, columnspan=2, sticky="w", padx=(10, 0), pady=4)
+        ).grid(row=2, column=2, columnspan=2, sticky="w", padx=(10, 0), pady=4)
 
         tk.Label(
             outer,
@@ -591,8 +597,15 @@ class MacroApp:
             self.screen_check_enabled_var.set(False)
             self.engine.config.screen_check.enabled = False
 
+        ui_overhaul = self.addon_manager.is_active("ui_overhaul")
+        if hasattr(self, "_main_hotkeys_frame") and self._main_hotkeys_frame.winfo_exists():
+            if ui_overhaul:
+                self._main_hotkeys_frame.grid_remove()
+            else:
+                self._main_hotkeys_frame.grid()
+
     def open_preferences_window(self) -> None:
-        """Open Preferences → Addons to download, enable/disable, or uninstall optional addons."""
+        """Open Preferences (Addons & Keybinds) to manage optional addons and hotkeys."""
         if self.prefs_window is not None and self.prefs_window.winfo_exists():
             self.prefs_window.lift()
             self.prefs_window.focus_force()
@@ -600,26 +613,53 @@ class MacroApp:
             return
 
         win = tk.Toplevel(self.root)
-        win.title("PyMacro — Preferences & Addons")
+        win.title("PyMacro — Preferences (Addons & Keybinds)")
         win.configure(bg=BG_DARK)
-        win.geometry("620x400")
-        win.minsize(520, 340)
+        win.geometry("640x480")
+        win.minsize(540, 380)
         self.prefs_window = win
 
         container = tk.Frame(win, bg=BG_DARK, padx=14, pady=12)
         container.pack(fill="both", expand=True)
 
-        tk.Label(
-            container,
-            text="Optional Addons (Download & Toggle On/Off)",
+        notebook = ttk.Notebook(container)
+        notebook.pack(fill="both", expand=True)
+
+        addons_tab = tk.Frame(notebook, bg=BG_DARK, padx=8, pady=8)
+        keybinds_tab = tk.Frame(notebook, bg=BG_DARK, padx=14, pady=14)
+        notebook.add(addons_tab, text="Addons")
+        notebook.add(keybinds_tab, text="Keybinds")
+
+        self._prefs_list_frame = tk.Frame(addons_tab, bg=BG_DARK)
+        self._prefs_list_frame.pack(fill="both", expand=True)
+
+        keybinds_tab.columnconfigure(1, weight=1)
+        self._add_label(keybinds_tab, "Record Hotkey:", 0, 0)
+        self._add_entry(keybinds_tab, self.record_hotkey_var, 0, 1)
+        self._add_label(keybinds_tab, "Play / Stop Hotkey:", 1, 0)
+        self._add_entry(keybinds_tab, self.play_hotkey_var, 1, 1)
+        self._add_label(keybinds_tab, "Screenshot Hotkey:", 2, 0)
+        self._add_entry(keybinds_tab, self.screenshot_hotkey_var, 2, 1)
+        self._add_label(keybinds_tab, "Timeline Shot Key:", 3, 0)
+        self._add_entry(keybinds_tab, self.timeline_shot_hotkey_var, 3, 1)
+
+        tk.Checkbutton(
+            keybinds_tab,
+            text="Enable Screen Match Check",
+            variable=self.screen_check_enabled_var,
             bg=BG_DARK,
             fg=FG_PRIMARY,
-            font=(FONT_TEXT, 13, "bold"),
+            selectcolor=BG_INPUT,
+            activebackground=BG_DARK,
+            activeforeground=FG_PRIMARY,
+            font=(FONT_TEXT, 11),
             anchor="w",
-        ).pack(fill="x", pady=(0, 8))
+            cursor=CURSOR_HAND,
+        ).grid(row=4, column=0, columnspan=2, sticky="ew", pady=(8, 12))
 
-        self._prefs_list_frame = tk.Frame(container, bg=BG_DARK)
-        self._prefs_list_frame.pack(fill="both", expand=True)
+        ttk.Button(
+            keybinds_tab, text="Apply Keybinds", command=self._apply_preferences_keybinds
+        ).grid(row=5, column=0, columnspan=2, sticky="ew")
 
         bottom = tk.Frame(container, bg=BG_DARK)
         bottom.pack(fill="x", pady=(10, 0))
@@ -627,6 +667,11 @@ class MacroApp:
 
         win.protocol("WM_DELETE_WINDOW", self._close_preferences_window)
         self._render_preferences_addons()
+
+    def _apply_preferences_keybinds(self) -> None:
+        if self._sync_config_from_ui():
+            self._handle_state_change(self.engine.state)
+            self.append_log("Updated keybinds from Preferences.")
 
     def _close_preferences_window(self) -> None:
         if self.prefs_window is not None and self.prefs_window.winfo_exists():
@@ -1545,6 +1590,8 @@ class MacroApp:
         if self.engine.state != "IDLE":
             return
         self.engine.clear_events()
+        self._current_macro_path = None
+        self.open_file_var.set("(Unsaved)")
         self._refresh_steps_list()
         self.loop_var.set(f"0 / {self.repeat_count_var.get().strip() or '1'}")
         self.elapsed_var.set("0h 0m 0s")
@@ -1554,6 +1601,10 @@ class MacroApp:
             messagebox.showinfo("Save Macro", "No recorded events to save.")
             return
         self._sync_config_from_ui()
+        if self.addon_manager.is_active("ui_overhaul") and self._current_macro_path is not None:
+            self.engine.save_macro(self._current_macro_path)
+            self.open_file_var.set(self._current_macro_path.name)
+            return
         default_name = (self.macro_name_var.get().strip() or "macro") + ".json"
         path = filedialog.asksaveasfilename(
             title="Save Macro",
@@ -1562,6 +1613,8 @@ class MacroApp:
             filetypes=[("JSON Macro Files", "*.json"), ("All Files", "*.*")],
         )
         if path:
+            self._current_macro_path = Path(path)
+            self.open_file_var.set(self._current_macro_path.name)
             self.engine.save_macro(path)
 
     def load_macro(self) -> None:
@@ -1574,7 +1627,9 @@ class MacroApp:
         if path:
             try:
                 self.engine.load_macro(path)
-                self._sync_ui_from_config()
+                self._current_macro_path = Path(path)
+                self.open_file_var.set(self._current_macro_path.name)
+                self._sync_ui_from_config(macro_name=self._current_macro_path.stem)
                 self._refresh_steps_list()
             except Exception as exc:
                 messagebox.showerror("Load Error", f"Failed to load macro:\n{exc}")

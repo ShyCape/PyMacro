@@ -27,6 +27,15 @@ ADDON_CATALOG: Dict[str, Dict[str, Any]] = {
         ),
         "dependencies": ["Pillow>=10.0.0"],
     },
+    "ui_overhaul": {
+        "name": "UI Overhaul",
+        "version": "1.0.0",
+        "description": (
+            "Shows currently open macro details in the main panel, saves directly to the open file, "
+            "and moves all keybinds into Preferences -> Keybinds."
+        ),
+        "dependencies": [],
+    },
 }
 
 
