@@ -420,17 +420,18 @@ class MacroApp:
             fg=FG_BLUE,
             font=("SF Pro Text", 11, "bold"),
             anchor="w",
-        ).grid(row=2, column=1, columnspan=2, sticky="w", padx=(6, 6), pady=(10, 0))
+        ).grid(row=2, column=1, columnspan=3, sticky="ew", padx=(6, 0), pady=(10, 0))
 
         tel_actions = tk.Frame(tel_box, bg=BG_DARK)
-        tel_actions.grid(row=2, column=3, sticky="e", pady=(10, 0))
+        tel_actions.grid(row=3, column=0, columnspan=4, sticky="e", pady=(8, 0))
         self.screen_check_btn = ttk.Button(
             tel_actions, text="Screen Check", command=self.open_screen_editor
         )
         self.screen_check_btn.pack(side="left", padx=(0, 6))
-        ttk.Button(
+        self.view_steps_btn = ttk.Button(
             tel_actions, text="View Steps", command=self.open_steps_window
-        ).pack(side="left", padx=(0, 6))
+        )
+        self.view_steps_btn.pack(side="left", padx=(0, 6))
         self.clear_btn = ttk.Button(
             tel_actions, text="Clear Macro", command=self.clear_macro
         )
@@ -591,13 +592,28 @@ class MacroApp:
     def _apply_addon_visibility(self) -> None:
         """Enable or disable optional addon UI controls based on AddonManager state."""
         shot_active = self.addon_manager.is_active("screenshot_tools")
+        scratch_active = self.addon_manager.is_active("scratch_editor")
+        ui_overhaul = self.addon_manager.is_active("ui_overhaul")
+
         if hasattr(self, "screen_check_btn") and self.screen_check_btn.winfo_exists():
-            self.screen_check_btn.configure(state="normal" if shot_active else "disabled")
+            if ui_overhaul:
+                self.screen_check_btn.pack_forget()
+            else:
+                if not self.screen_check_btn.winfo_manager():
+                    self.screen_check_btn.pack(
+                        side="left", padx=(0, 6), before=self.view_steps_btn
+                    )
+                self.screen_check_btn.configure(state="normal" if shot_active else "disabled")
+
+        if hasattr(self, "view_steps_btn") and self.view_steps_btn.winfo_exists():
+            self.view_steps_btn.configure(
+                text="Open Scratch Editor" if (ui_overhaul and scratch_active) else "View Steps"
+            )
+
         if not shot_active:
             self.screen_check_enabled_var.set(False)
             self.engine.config.screen_check.enabled = False
 
-        ui_overhaul = self.addon_manager.is_active("ui_overhaul")
         if hasattr(self, "_main_hotkeys_frame") and self._main_hotkeys_frame.winfo_exists():
             if ui_overhaul:
                 self._main_hotkeys_frame.grid_remove()

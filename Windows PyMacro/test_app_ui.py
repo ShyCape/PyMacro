@@ -190,6 +190,11 @@ class TestMacroAppUI(unittest.TestCase):
         self.app.addon_manager.download_addon("ui_overhaul")
         self.app._apply_addon_visibility()
 
+        root_btns = _collect_button_texts(self.root)
+        self.assertIn("Open Scratch Editor", root_btns)
+        self.assertNotIn("View Steps", root_btns)
+        self.assertEqual(self.app.screen_check_btn.winfo_manager(), "")
+
         # Verify Loop Steps was removed from main window
         def collect_labels(w: tk.Misc) -> list[str]:
             res = []

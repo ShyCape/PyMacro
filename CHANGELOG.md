@@ -7,6 +7,7 @@ All notable updates and features added to **PyMacro** (macOS & Windows):
 - Saving a macro when **UI Overhaul** is active updates the currently open file in-place (`_current_macro_path`).
 - Main configuration panel shows the currently open macro file details (`Open File`, `Macro Name`, `Repeat Count`, `Playback Speed`, `Move Sample`, `Record Mouse Moves`) and removes the old `Loop Steps` row.
 - Moved all hotkey/keybind settings (`Record Hotkey`, `Play / Stop Hotkey`, `Screenshot Hotkey`, `Timeline Shot Key`, `Enable Screen Match Check`) into **Preferences → Keybinds**.
+- Replaced `Screen Check` + `View Steps` in the main telemetry bar with **Open Scratch Editor** when **UI Overhaul** is active (fixing `Clear Macro` button clipping).
 
 ## v1.9.0 — Preferences, Optional Addons & GitHub Repo Structure
 - Added **Preferences → Addons** (`addons.py`, `open_preferences_window`) so **Scratch Steps Workspace** and **Screenshot & Screen Match** can be downloaded, turned on/off, or uninstalled independently.
