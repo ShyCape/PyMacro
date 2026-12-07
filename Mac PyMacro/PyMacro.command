@@ -24,4 +24,7 @@ if ! "$VENV_PY" -c "import tkinter, pynput, PIL" 2>/dev/null; then
     exit 1
 fi
 
+echo "Checking for PyMacro & addon updates..."
+"$VENV_PY" "$SCRIPT_DIR/updater.py" || true
+
 exec "$VENV_PY" "$SCRIPT_DIR/app.py"

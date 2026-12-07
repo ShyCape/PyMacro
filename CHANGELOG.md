@@ -2,6 +2,10 @@
 
 All notable updates and features added to **PyMacro** (macOS & Windows):
 
+## v1.11.0 — Automatic Base & Addon Updater
+- Added `updater.py` (`AppUpdater`) and `version.json` to automatically check GitHub on every launch for newer **PyMacro** base files (`app.py`, `macro_engine.py`, `addons.py`, `updater.py`, `requirements.txt`) and update all installed optional addons (preserving On/Off state).
+- Updated [PyMacro.command](Mac%20PyMacro/PyMacro.command) and [Windows PyMacro.bat](Windows%20PyMacro/Windows%20PyMacro.bat) to run `updater.py` before launching the GUI, plus added a **Check for Updates** button in **Preferences**.
+
 ## v1.10.0 — UI Overhaul Addon & Preferences Keybinds
 - Added **UI Overhaul** optional addon (`addons/ui_overhaul.json`) in **Preferences → Addons**.
 - Saving a macro when **UI Overhaul** is active updates the currently open file in-place (`_current_macro_path`).

@@ -1,0 +1,10 @@
+{
+  "version": "1.11.0",
+  "files": [
+    "app.py",
+    "macro_engine.py",
+    "addons.py",
+    "updater.py",
+    "requirements.txt"
+  ]
+}

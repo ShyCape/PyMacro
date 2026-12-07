@@ -23,6 +23,9 @@ if errorlevel 1 (
     exit /b 1
 )
 
+echo Checking for PyMacro ^& addon updates...
+".venv-win\Scripts\python.exe" "%~dp0updater.py"
+
 if exist ".venv-win\Scripts\pythonw.exe" (
     start "" ".venv-win\Scripts\pythonw.exe" "%~dp0app.py"
 ) else (

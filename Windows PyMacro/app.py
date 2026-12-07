@@ -9,6 +9,7 @@ from __future__ import annotations
 import datetime
 import json
 import sys
+import threading
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
@@ -17,6 +18,7 @@ from typing import Optional
 from PIL import Image, ImageTk
 
 from addons import ADDON_CATALOG, AddonManager
+from updater import AppUpdater
 from macro_engine import (
     MacroEngine,
     ScreenCheckConfig,
@@ -82,6 +84,7 @@ class MacroApp:
             Path(__file__).resolve().parent,
             repo_raw_base="https://raw.githubusercontent.com/ShyCape/PyMacro/main",
         )
+        self.updater = AppUpdater(Path(__file__).resolve().parent)
         self._elapsed_timer_id: Optional[str] = None
         self._active_start_ts: Optional[float] = None
         self.prefs_window: Optional[tk.Toplevel] = None
@@ -166,6 +169,25 @@ class MacroApp:
         self.engine.start_hotkey_listener()
         self.root.bind_all("<Button-1>", self._on_global_click_focus, add="+")
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
+        if addon_manager is None:
+            threading.Thread(target=self._run_background_update_check, daemon=True).start()
+
+    def _run_background_update_check(self) -> None:
+        base_res = self.updater.check_and_update_base()
+        addons_updated = self.updater.update_installed_addons(self.addon_manager)
+        if base_res.get("updated"):
+            self.root.after(
+                0,
+                self.append_log,
+                f"Updated PyMacro base to v{base_res['new_version']} (restart to apply).",
+            )
+        if addons_updated:
+            self.root.after(
+                0,
+                self.append_log,
+                f"Updated addon(s): {', '.join(addons_updated)}.",
+            )
+            self.root.after(0, self._render_preferences_addons)
 
     def _on_global_click_focus(self, event: tk.Event) -> None:
         """Exit focus from any text box when clicking anywhere else."""
@@ -679,6 +701,11 @@ class MacroApp:
 
         bottom = tk.Frame(container, bg=BG_DARK)
         bottom.pack(fill="x", pady=(10, 0))
+        ttk.Button(
+            bottom,
+            text="Check for Updates",
+            command=lambda: threading.Thread(target=self._run_background_update_check, daemon=True).start(),
+        ).pack(side="left")
         ttk.Button(bottom, text="Close", command=self._close_preferences_window).pack(side="right")
 
         win.protocol("WM_DELETE_WINDOW", self._close_preferences_window)
