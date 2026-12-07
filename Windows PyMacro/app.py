@@ -78,7 +78,10 @@ class MacroApp:
         self.root.geometry("680x720")
         self.root.minsize(620, 640)
 
-        self.addon_manager = addon_manager or AddonManager(Path(__file__).resolve().parent)
+        self.addon_manager = addon_manager or AddonManager(
+            Path(__file__).resolve().parent,
+            repo_raw_base="https://raw.githubusercontent.com/ShyCape/PyMacro/main",
+        )
         self._elapsed_timer_id: Optional[str] = None
         self._active_start_ts: Optional[float] = None
         self.prefs_window: Optional[tk.Toplevel] = None
