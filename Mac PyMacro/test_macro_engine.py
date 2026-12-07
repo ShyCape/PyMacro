@@ -162,7 +162,7 @@ class TestMacroEngine(unittest.TestCase):
         ]
 
         with tempfile.TemporaryDirectory() as tmpdir:
-            export_path = Path(tmpdir) / "farm.tdsmacro.json"
+            export_path = Path(tmpdir) / "farm.pymacro.json"
             engine.export_macro(export_path, macro_name="farm-loop")
 
             imported = MacroEngine()
@@ -189,7 +189,7 @@ class TestMacroEngine(unittest.TestCase):
         ]
 
         with tempfile.TemporaryDirectory() as tmpdir:
-            export_path = Path(tmpdir) / "part2.tdsmacro.json"
+            export_path = Path(tmpdir) / "part2.pymacro.json"
             other.export_macro(export_path, macro_name="part2")
 
             base.import_macro(export_path, append=True)
@@ -200,7 +200,7 @@ class TestMacroEngine(unittest.TestCase):
     def test_import_invalid_macro_raises_value_error(self) -> None:
         engine = MacroEngine()
         with tempfile.TemporaryDirectory() as tmpdir:
-            bad_path = Path(tmpdir) / "bad.tdsmacro.json"
+            bad_path = Path(tmpdir) / "bad.pymacro.json"
             bad_path.write_text('{"events": "not-a-list"}', encoding="utf-8")
             with self.assertRaises(ValueError):
                 engine.import_macro(bad_path)
@@ -341,7 +341,7 @@ class TestMacroEngine(unittest.TestCase):
             recovery_events=[{"type": "move", "t": 0.0, "x": 77.0, "y": 88.0}],
         )
         with tempfile.TemporaryDirectory() as tmpdir:
-            p = Path(tmpdir) / "sc.tdsmacro.json"
+            p = Path(tmpdir) / "sc.pymacro.json"
             engine.export_macro(p, macro_name="sc-test")
             loaded = MacroEngine()
             loaded.import_macro(p)

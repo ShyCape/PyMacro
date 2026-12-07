@@ -39,7 +39,7 @@ All notable updates and features added to **PyMacro** (macOS & Windows):
 - Increased default mouse move sampling gap to `50 ms` with `2 px` minimum delta deduplication, throttled UI progress updates (~20 Hz), and capped activity log lines at 500.
 
 ## v1.3.0 — Export / Import & macOS Crash Fix
-- Added portable `.tdsmacro.json` **Export** and **Import** (replace or append).
+- Added portable `.pymacro.json` **Export** and **Import** (replace or append).
 - Fixed macOS `SIGTRAP` (`_dispatch_assert_queue_fail`) by caching `pynput` HIToolbox keyboard layout on the main thread (`ensure_macos_keycode_context_cached`).
 
 ## v1.0.0 — Initial PyMacro Recorder & Player

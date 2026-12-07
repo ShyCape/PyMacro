@@ -1125,12 +1125,12 @@ class MacroEngine:
         self._on_log(f"Loaded {len(self.events)} events ({self.duration:.2f}s) from {path.name}.")
 
     def export_macro(self, file_path: str | Path, macro_name: str = "macro") -> None:
-        """Export a self-contained, shareable macro bundle (.tdsmacro.json)."""
+        """Export a self-contained, shareable macro bundle (.pymacro.json)."""
         if not self.events:
             raise ValueError("Cannot export an empty macro.")
         path = Path(file_path)
         payload = {
-            "format": "tds-macro",
+            "format": "pymacro",
             "version": 2,
             "name": macro_name.strip() or path.stem,
             "exported_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
@@ -1176,7 +1176,7 @@ class MacroEngine:
                 raise ValueError("Each macro event must be an object with 'type' and 't'.")
 
         imported_events = [dict(ev) for ev in raw_events]
-        name = str(payload.get("name") or path.stem.replace(".tdsmacro", ""))
+        name = str(payload.get("name") or path.stem.replace(".pymacro", "").replace(".tdsmacro", ""))
 
         if append and self.events:
             base_offset = self.duration + 0.05

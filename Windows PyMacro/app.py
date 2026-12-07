@@ -1688,9 +1688,9 @@ class MacroApp:
         name = self.macro_name_var.get().strip() or "macro"
         path = filedialog.asksaveasfilename(
             title="Export Macro",
-            defaultextension=".tdsmacro.json",
-            initialfile=f"{name}.tdsmacro.json",
-            filetypes=[("PyMacro Bundle", "*.tdsmacro.json"), ("JSON Files", "*.json"), ("All Files", "*.*")],
+            defaultextension=".pymacro.json",
+            initialfile=f"{name}.pymacro.json",
+            filetypes=[("PyMacro Bundle", "*.pymacro.json"), ("JSON Files", "*.json"), ("All Files", "*.*")],
         )
         if path:
             try:
@@ -1703,7 +1703,7 @@ class MacroApp:
             return
         path = filedialog.askopenfilename(
             title="Import Macro",
-            filetypes=[("PyMacro Files", "*.tdsmacro.json *.json"), ("All Files", "*.*")],
+            filetypes=[("PyMacro Files", "*.pymacro.json *.tdsmacro.json *.json"), ("All Files", "*.*")],
         )
         if not path:
             return
@@ -1925,7 +1925,7 @@ class MacroApp:
     def _load_recovery_macro(self) -> None:
         path = filedialog.askopenfilename(
             title="Select Recovery Macro",
-            filetypes=[("PyMacro Files", "*.tdsmacro.json *.json"), ("All Files", "*.*")],
+            filetypes=[("PyMacro Files", "*.pymacro.json *.tdsmacro.json *.json"), ("All Files", "*.*")],
         )
         if not path:
             return
