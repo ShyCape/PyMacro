@@ -1,0 +1,7 @@
+{
+  "id": "scratch_editor",
+  "name": "Scratch Steps Workspace",
+  "version": "1.0.0",
+  "description": "Visual Scratch-style block editor, Block Menu (Repeat, If Match Image, Wait), drag-and-drop reordering, marquee selection, and Block Inspector.",
+  "dependencies": []
+}

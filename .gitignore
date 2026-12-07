@@ -1,0 +1,8 @@
+.venv/
+.venv-win/
+__pycache__/
+*.pyc
+MacroImages/
+addons_config.json
+installed_addons/
+.DS_Store

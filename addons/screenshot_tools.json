@@ -1,0 +1,7 @@
+{
+  "id": "screenshot_tools",
+  "name": "Screenshot & Screen Match",
+  "version": "1.0.0",
+  "description": "Timeline Screenshot hotkey (F7), Screen Match Check (F8), screen region selector, and mismatch recovery actions.",
+  "dependencies": ["Pillow>=10.0.0"]
+}
